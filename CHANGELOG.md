@@ -5,6 +5,17 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Tests of keeping the users and sessions.** They run the code that talks to MongoDB on one in
+  memory: the indexes, user names already taken, counting the active administrators, and closing
+  a user's sessions except the one in use.
+
+### Changed
+
+- **Two password tests no longer compare a call with itself,** as SonarQube pointed out: different
+  session tokens must have different hashes.
+
 ## [1.1.0] - 2026-12-14
 
 ### Added
