@@ -17,13 +17,13 @@ async def list_users(users: Users, _: Admin) -> JSONResponse:
 
 @router.post("")
 async def create_user(request: Request, users: Users, _: Admin) -> JSONResponse:
-    """`{username, name, role, password}`: adds a user."""
+    """`{username, name, role, password, permissions?}`: adds a user."""
     created = await users.create(await json_body(request))
     return JSONResponse({"user": created}, status_code=201)
 
 
 @router.patch("/{user_id}")
 async def update_user(request: Request, user_id: str, users: Users, admin: Admin) -> JSONResponse:
-    """`{name?, role?, active?, password?}`: changes a user."""
+    """`{name?, role?, permissions?, active?, password?}`: changes a user."""
     changes = await json_body(request)
     return JSONResponse({"user": await users.update(user_id, changes, admin.user)})

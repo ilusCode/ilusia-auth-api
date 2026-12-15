@@ -5,6 +5,16 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-14
+
+### Added
+
+- **What each employee may do in each section of Ilusia.** `POST /api/users` and
+  `PATCH /api/users/{id}` take `permissions`, with the same sections, levels and checks as the
+  Ilusia service (1.6.0): `none`, `view` or `edit` for each section, kept complete in the user's
+  document, and refused with `invalid-permissions` when not valid. Every user it returns has them:
+  everything for an administrator, and for users from before, until someone chooses for them.
+
 ## [1.0.0] - 2026-12-14
 
 ### Added
@@ -20,5 +30,6 @@ follow [Semantic Versioning](https://semver.org/).
   start it in Kiri on the Mac and on the server, and a CI workflow with the checks, the tests and
   the image build.
 
-[Unreleased]: https://github.com/ilusCode/ilusia-auth-api/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/ilusCode/ilusia-auth-api/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/ilusCode/ilusia-auth-api/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/ilusCode/ilusia-auth-api/releases/tag/v1.0.0

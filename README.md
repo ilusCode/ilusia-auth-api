@@ -28,14 +28,15 @@ flowchart LR
 | `GET /api/session`      | anyone         | `{user}`, or `401` with `setup: true` when there are no users yet.                                             |
 | `POST /api/password`    | signed in      | `{current, password}` → `{changed: true}`. Ends the other sessions of that user.                               |
 | `GET /api/users`        | administrators | `{users}`, by name, without password hashes.                                                                   |
-| `POST /api/users`       | administrators | `{username, name, role, password}` → `201 {user}`.                                                             |
-| `PATCH /api/users/{id}` | administrators | `{name?, role?, active?, password?}` → `{user}`.                                                               |
+| `POST /api/users`       | administrators | `{username, name, role, password, permissions?}` → `201 {user}`.                                               |
+| `PATCH /api/users/{id}` | administrators | `{name?, role?, permissions?, active?, password?}` → `{user}`.                                                 |
 | `GET /health`           | this computer  | `{status: "ok"}` when MongoDB can be used; the container's health check.                                       |
 
-A user is `{id, username, name, role, active}`, with `role` `admin` or `employee`. Errors answer
-`{"error": "..."}`, like the Node service, and the user rules add a `code` the screens translate:
-`invalid-username`, `invalid-name`, `invalid-role`, `invalid-password`, `taken`, `not-found`,
-`invalid-active`, `self`, `last-admin` and `wrong-password`. `401` means signed out, `403` not an
+A user is `{id, username, name, role, active, permissions}`, with `role` `admin` or `employee`.
+Errors answer `{"error": "..."}`, like the Node service, and the user rules add a `code` the
+screens translate: `invalid-username`, `invalid-name`, `invalid-role`, `invalid-permissions`,
+`invalid-password`, `taken`, `not-found`, `invalid-active`, `self`, `last-admin` and
+`wrong-password`. `401` means signed out, `403` not an
 administrator, and `503` that MongoDB cannot be used.
 
 ## Rules
@@ -55,6 +56,14 @@ administrator, and `503` that MongoDB cannot be used.
   never change; names have 1 to 60 characters. Nobody can turn themselves off or change their own
   role, and there is always an active administrator, checked again after saving so two
   administrators turning each other off at once undo both changes.
+- **Permissions:** what an employee may do in each section of Ilusia, from least to most `none`,
+  `view` or `edit`: `sales`, `orders`, `inventory`, `customers`, `discounts`, `cash` and `backups`
+  have the three, `reports` and `history` only `none` and `view`. They are stored complete in the
+  user's `permissions`; sections left out of a change keep their level, or the highest one, and an
+  unknown section or level is `invalid-permissions`. A user always has them complete: an
+  administrator, or a user without them saved, gets every section at its highest level. This API
+  only keeps them; the Ilusia service refuses what they do not allow. Changing them does not end
+  any session.
 - **Ending sessions:** turning a user off, or changing their role or password, ends all of theirs;
   changing one's own password ends the others.
 - **Requests** are read as the Node service reads them: only `application/json`, at most 4096
@@ -140,6 +149,7 @@ app/
   core/passwords.py       scrypt hashes and session tokens, in the Node service's format
   core/limits.py          limits on wrong passwords
   services/users.py       rules: users, roles, sessions
+  services/permissions.py what each employee may do, as the Node service checks it
   repositories/store.py   MongoDB: users and sessions
 tests/
 ```

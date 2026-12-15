@@ -2,6 +2,7 @@ import asyncio
 
 import pytest
 
+from app.services.permissions import all_permissions, checked_permissions, permissions_of
 from app.services.users import UserError, leaves_no_admin, normalize_username
 from tests.conftest import ADMIN, EMPLOYEE
 
@@ -21,7 +22,7 @@ def code(coroutine) -> str:
 def test_creates_users_without_ever_keeping_their_password(users, store):
     assert not run(users.exist())
     ana = run(users.create(ADMIN))
-    assert sorted(ana) == ["active", "id", "name", "role", "username"]
+    assert sorted(ana) == ["active", "id", "name", "permissions", "role", "username"]
     assert ana["username"] == "ana"
     assert run(users.exist())
     [stored] = store.users_.values()
@@ -33,6 +34,7 @@ def test_creates_users_without_ever_keeping_their_password(users, store):
         "name",
         "role",
         "active",
+        "permissions",
         "passwordHash",
         "createdAt",
     ]
@@ -47,6 +49,8 @@ def test_creates_users_without_ever_keeping_their_password(users, store):
         ({**EMPLOYEE, "name": "x" * 61}, "invalid-name"),
         ({**EMPLOYEE, "role": "owner"}, "invalid-role"),
         ({**EMPLOYEE, "password": "corta"}, "invalid-password"),
+        ({**EMPLOYEE, "permissions": {"sales": "all"}}, "invalid-permissions"),
+        ({**EMPLOYEE, "permissions": ["edit"]}, "invalid-permissions"),
         ({**EMPLOYEE, "username": "ANA"}, "taken"),
     ],
 )
@@ -155,3 +159,41 @@ def test_knows_when_a_change_would_leave_no_active_administrator():
     assert leaves_no_admin(listed, "a", {"active": False})
     assert not leaves_no_admin(listed, "b", {"active": False})
     assert not leaves_no_admin(listed, "c", {"active": True})
+
+
+def test_keeps_what_each_employee_may_do_and_lets_them_keep_their_session(users, store):
+    ana = run(users.create(ADMIN))
+    luis = run(users.create({**EMPLOYEE, "permissions": {"cash": "none"}}))
+    assert luis["permissions"]["cash"] == "none"
+    assert luis["permissions"]["sales"] == "edit"
+    token = run(users.sign_in(luis["id"]))
+    changed = run(users.update(luis["id"], {"permissions": {"sales": "view"}}, ana))
+    assert changed["permissions"]["sales"] == "view"
+    assert changed["permissions"]["cash"] == "none", "sections left out keep their level"
+    assert run(users.session(token)).user["permissions"]["sales"] == "view"
+    stored = store.users_[luis["id"]]
+    assert list(stored["permissions"]) == list(all_permissions())
+    assert list(stored)[-1] == "updatedAt"
+    assert code(users.update(luis["id"], {"permissions": {"cash": "mucho"}}, ana)) == (
+        "invalid-permissions"
+    )
+    assert code(users.update(luis["id"], {"permissions": None}, ana)) == "invalid-permissions"
+    # An administrator may do everything, whatever was saved.
+    promoted = run(users.update(luis["id"], {"role": "admin"}, ana))
+    assert promoted["permissions"]["sales"] == "edit"
+
+
+def test_permissions_as_the_node_service_checks_them():
+    every = all_permissions()
+    assert every["reports"] == "view"
+    assert every["backups"] == "edit"
+    assert checked_permissions({"sales": "view"}) == {**every, "sales": "view"}
+    current = {**every, "cash": "view"}
+    assert checked_permissions({"sales": "none"}, current) == {**current, "sales": "none"}
+    for value in [None, [], "edit", 3, {"reports": "edit"}, {"users": "edit"}, {"sales": True}]:
+        assert checked_permissions(value) is None, value
+    saved = {**every, "sales": "view"}
+    assert permissions_of({"role": "admin", "permissions": saved}) == every
+    assert permissions_of({"role": "employee"}) == every
+    assert permissions_of({"role": "employee", "permissions": "nada"}) == every
+    assert permissions_of({"role": "employee", "permissions": saved}) == saved
