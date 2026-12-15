@@ -22,7 +22,7 @@ from app.core.limits import SignInLimits
 from app.repositories.store import MongoStore, Store
 from app.services.users import UserError, UserService
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 logger = logging.getLogger("ilusia_auth_api")
 
 SECURITY_HEADERS = {
