@@ -44,7 +44,9 @@ def test_checks_a_password_against_its_hash_which_never_contains_it():
 
 
 def test_two_hashes_of_the_same_password_are_different():
-    assert run(hash_password("clave de ana")) != run(hash_password("clave de ana"))
+    first = run(hash_password("clave de ana"))
+    second = run(hash_password("clave de ana"))
+    assert first != second
 
 
 def test_no_password_matches_the_hash_for_missing_users():
@@ -62,10 +64,10 @@ def test_counts_lengths_as_javascript_does():
 
 
 def test_session_tokens_are_random_and_only_their_hash_is_stored():
-    token = new_token()
+    token, other = new_token(), new_token()
     assert len(token) == 43
-    assert token != new_token()
-    assert token_hash(token) == token_hash(token)
+    assert token != other
+    assert token_hash(token) != token_hash(other)
     assert token not in token_hash(token)
 
 
