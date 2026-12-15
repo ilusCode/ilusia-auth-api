@@ -90,6 +90,11 @@ def test_manages_users_only_as_administrator(client, admin, store):
     assert taken.json()["code"] == "taken"
     changed = client.patch(f"/api/users/{luis['id']}", json={"name": "Luis P."})
     assert changed.json()["user"]["name"] == "Luis P."
+    limited = client.patch(f"/api/users/{luis['id']}", json={"permissions": {"cash": "view"}})
+    assert limited.json()["user"]["permissions"]["cash"] == "view"
+    refused = client.patch(f"/api/users/{luis['id']}", json={"permissions": {"cash": "all"}})
+    assert refused.status_code == 400
+    assert refused.json()["code"] == "invalid-permissions"
     assert client.patch(f"/api/users/{admin['id']}", json={"active": False}).json()["code"] == (
         "self"
     )
@@ -98,6 +103,7 @@ def test_manages_users_only_as_administrator(client, admin, store):
 
     client.cookies.clear()
     client.post("/api/login", json={"username": "luis", "password": EMPLOYEE["password"]})
+    assert client.get("/api/session").json()["user"]["permissions"]["cash"] == "view"
     forbidden = client.get("/api/users")
     assert forbidden.status_code == 403
     assert forbidden.json() == {"error": "Only an administrator can do this."}

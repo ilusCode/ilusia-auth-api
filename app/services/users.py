@@ -3,7 +3,8 @@ The people who use Ilusia and their sessions, with the same rules as the Ilusia 
 (ilusia_sales_manager/server/users.mjs):
 
 - An administrator can do everything, including managing the users and restoring backups.
-- An employee can do everything else.
+- An employee can do what their permissions allow in each section (see permissions.py); without
+  permissions saved, everything else.
 - Nobody can turn themselves off or change their own role, and there is always one active
   administrator.
 - Turning a user off, or changing their role or password, signs them out everywhere.
@@ -26,6 +27,7 @@ from app.core.passwords import (
     verify_password,
 )
 from app.repositories.store import Store, TakenError, User, as_utc
+from app.services.permissions import checked_permissions, permissions_of
 
 ROLES = ("admin", "employee")
 USERNAME = re.compile(r"[a-z0-9._-]{3,32}")
@@ -62,6 +64,7 @@ def public_user(user: User) -> dict[str, Any]:
         "name": user["name"],
         "role": user["role"],
         "active": user["active"],
+        "permissions": permissions_of(user),
     }
 
 
@@ -76,6 +79,13 @@ def _check_role(role: object) -> str:
     if role not in ROLES:
         raise UserError("invalid-role", "The role is not valid.")
     return str(role)
+
+
+def _check_permissions(permissions: object, current: object = None) -> dict[str, str]:
+    checked = checked_permissions(permissions, current)
+    if checked is None:
+        raise UserError("invalid-permissions", "The permissions are not valid.")
+    return checked
 
 
 async def _checked_hash(password: object) -> str:
@@ -112,6 +122,9 @@ class UserService:
             "name": _check_name(values.get("name")),
             "role": _check_role(values.get("role")),
             "active": True,
+            "permissions": _check_permissions(
+                {} if values.get("permissions") is None else values.get("permissions")
+            ),
             "passwordHash": None,
             "createdAt": self._now(),
         }
@@ -131,7 +144,8 @@ class UserService:
         self, user_id: str, changes: dict[str, Any], actor: dict[str, Any]
     ) -> dict[str, Any]:
         """
-        Changes the name, role, whether it is active, or the password of a user. Administrators
+        Changes the name, role, permissions, whether it is active, or the password of a user.
+        Administrators
         cannot change their own role or deactivate themselves.
         """
         current = await self._store.user(user_id)
@@ -149,6 +163,10 @@ class UserService:
                 raise UserError("invalid-active", "The state is not valid.")
             if changes["active"] != current["active"]:
                 update["active"] = changes["active"]
+        if "permissions" in changes:
+            update["permissions"] = _check_permissions(
+                changes["permissions"], current.get("permissions")
+            )
         if "password" in changes:
             update["passwordHash"] = await _checked_hash(changes["password"])
         role_or_state = "role" in update or "active" in update

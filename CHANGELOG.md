@@ -5,6 +5,14 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **What each employee may do in each section of Ilusia.** `POST /api/users` and
+  `PATCH /api/users/{id}` take `permissions`, with the same sections, levels and checks as the
+  Ilusia service (1.6.0): `none`, `view` or `edit` for each section, kept complete in the user's
+  document, and refused with `invalid-permissions` when not valid. Every user it returns has them:
+  everything for an administrator, and for users from before, until someone chooses for them.
+
 ## [1.0.0] - 2026-12-14
 
 ### Added
