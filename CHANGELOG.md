@@ -5,6 +5,15 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-18
+
+### Security
+
+- **Permissions that are not valid allow nothing.** An employee whose saved permissions could not
+  be read, such as an unknown section or level, was given every section, as an administrator. Now
+  they are given none, and the app shows them no section. Users without permissions saved, from
+  before they existed, still have every section, as before.
+
 ### Added
 
 - **Tests of keeping the users and sessions.** They run the code that talks to MongoDB on one in
@@ -41,6 +50,7 @@ follow [Semantic Versioning](https://semver.org/).
   start it in Kiri on the Mac and on the server, and a CI workflow with the checks, the tests and
   the image build.
 
-[Unreleased]: https://github.com/ilusCode/ilusia-auth-api/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/ilusCode/ilusia-auth-api/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/ilusCode/ilusia-auth-api/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/ilusCode/ilusia-auth-api/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/ilusCode/ilusia-auth-api/releases/tag/v1.0.0

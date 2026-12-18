@@ -5,7 +5,9 @@ service refuses what they do not allow.
 
 Each section has levels, from least to most: `none` (the section is not shown), `view` (it is
 shown, but nothing in it can be changed) and `edit` (everything in it can be done). An
-administrator may do everything, and so may a user without permissions saved.
+administrator may do everything, and so may a user without permissions saved, as every one before
+they existed. Saved permissions that are not valid give nothing at all: a mistake never opens every
+section.
 """
 
 from typing import Any
@@ -29,6 +31,11 @@ def all_permissions() -> dict[str, str]:
     return {section: levels[-1] for section, levels in SECTIONS.items()}
 
 
+def no_permissions() -> dict[str, str]:
+    """Every section at its lowest level, `none`."""
+    return {section: levels[0] for section, levels in SECTIONS.items()}
+
+
 def checked_permissions(value: object, current: object = None) -> dict[str, str] | None:
     """
     The permissions to save, from what the screen sent: only known sections and levels. Sections
@@ -46,8 +53,13 @@ def checked_permissions(value: object, current: object = None) -> dict[str, str]
 
 
 def permissions_of(user: dict[str, Any]) -> dict[str, str]:
-    """What a user may do: everything for an administrator; for an employee, what was saved."""
+    """
+    What a user may do: everything for an administrator, or for an employee without permissions
+    saved; for any other employee, what was saved, or nothing if it is not valid.
+    """
     if user.get("role") == "admin":
         return all_permissions()
     saved = user.get("permissions")
-    return checked_permissions({} if saved is None else saved) or all_permissions()
+    if saved is None:
+        return all_permissions()
+    return checked_permissions(saved) or no_permissions()

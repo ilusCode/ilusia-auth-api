@@ -2,7 +2,12 @@ import asyncio
 
 import pytest
 
-from app.services.permissions import all_permissions, checked_permissions, permissions_of
+from app.services.permissions import (
+    all_permissions,
+    checked_permissions,
+    no_permissions,
+    permissions_of,
+)
 from app.services.users import UserError, leaves_no_admin, normalize_username
 from tests.conftest import ADMIN, EMPLOYEE
 
@@ -195,5 +200,12 @@ def test_permissions_as_the_node_service_checks_them():
     saved = {**every, "sales": "view"}
     assert permissions_of({"role": "admin", "permissions": saved}) == every
     assert permissions_of({"role": "employee"}) == every
-    assert permissions_of({"role": "employee", "permissions": "nada"}) == every
+    assert permissions_of({"role": "employee", "permissions": None}) == every
     assert permissions_of({"role": "employee", "permissions": saved}) == saved
+
+
+def test_permissions_that_are_not_valid_give_nothing():
+    nothing = dict.fromkeys(all_permissions(), "none")
+    assert no_permissions() == nothing
+    for saved in ["nada", [], {"sales": "banana"}, {"sales": None}, {"users": "edit"}]:
+        assert permissions_of({"role": "employee", "permissions": saved}) == nothing
