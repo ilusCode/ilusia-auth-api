@@ -61,7 +61,8 @@ administrator, and `503` that MongoDB cannot be used.
   have the three, `reports` and `history` only `none` and `view`. They are stored complete in the
   user's `permissions`; sections left out of a change keep their level, or the highest one, and an
   unknown section or level is `invalid-permissions`. A user always has them complete: an
-  administrator, or a user without them saved, gets every section at its highest level. This API
+  administrator, or a user without them saved, gets every section at its highest level, and a user
+  whose saved ones are not valid gets every section at `none`. This API
   only keeps them; the Ilusia service refuses what they do not allow. Changing them does not end
   any session.
 - **Ending sessions:** turning a user off, or changing their role or password, ends all of theirs;

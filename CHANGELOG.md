@@ -5,6 +5,13 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- **Permissions that are not valid allow nothing.** An employee whose saved permissions could not
+  be read, such as an unknown section or level, was given every section, as an administrator. Now
+  they are given none, and the app shows them no section. Users without permissions saved, from
+  before they existed, still have every section, as before.
+
 ### Added
 
 - **Tests of keeping the users and sessions.** They run the code that talks to MongoDB on one in
