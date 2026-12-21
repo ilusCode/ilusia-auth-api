@@ -39,6 +39,193 @@ screens translate: `invalid-username`, `invalid-name`, `invalid-role`, `invalid-
 `wrong-password`. `401` means signed out, `403` not an
 administrator, and `503` that MongoDB cannot be used.
 
+## Requests and responses
+
+The API answers only on this computer; in normal use the browser calls the Ilusia service, which
+forwards these routes here with the request's cookie. In the examples the user names, names and
+passwords are made up, and `<token>` stands for the session token the cookie carries. Every `POST`
+and `PATCH` sends `Content-Type: application/json`, even signing out, which has no body.
+
+**Sign in:**
+
+```http
+POST /api/login HTTP/1.1
+Host: 127.0.0.1:4330
+Content-Type: application/json
+
+{"username": "maria", "password": "example-password"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Set-Cookie: ilusia_session=<token>; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Strict
+
+{
+  "user": {
+    "id": "0b7d5a8e-3c41-4a52-9f0e-2d6b1c9e7a14",
+    "username": "maria",
+    "name": "María López",
+    "role": "employee",
+    "active": true,
+    "permissions": {
+      "sales": "edit", "orders": "edit", "inventory": "view", "customers": "edit",
+      "discounts": "view", "cash": "none", "reports": "none", "history": "view", "backups": "none"
+    }
+  }
+}
+```
+
+A wrong user name or password is `401 {"error": "Wrong user name or password."}`, and too many of
+them `429 {"error": "Too many attempts."}` with `Retry-After` in seconds.
+
+**Who is signed in:**
+
+```http
+GET /api/session HTTP/1.1
+Host: 127.0.0.1:4330
+Cookie: ilusia_session=<token>
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"user": {"id": "0b7d5a8e-3c41-4a52-9f0e-2d6b1c9e7a14", "username": "maria", ...}}
+```
+
+Without a valid session it is `401 {"error": "Sign in first.", "setup": false}`; `setup` is `true`
+when there are no active users yet.
+
+**Sign out:**
+
+```http
+POST /api/logout HTTP/1.1
+Host: 127.0.0.1:4330
+Content-Type: application/json
+Cookie: ilusia_session=<token>
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Set-Cookie: ilusia_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict
+
+{"user": null}
+```
+
+**Change one's own password:**
+
+```http
+POST /api/password HTTP/1.1
+Host: 127.0.0.1:4330
+Content-Type: application/json
+Cookie: ilusia_session=<token>
+
+{"current": "example-password", "password": "another-example-password"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"changed": true}
+```
+
+A wrong current password is
+`400 {"error": "The current password is not right.", "code": "wrong-password"}`.
+
+**List the users** (administrators):
+
+```http
+GET /api/users HTTP/1.1
+Host: 127.0.0.1:4330
+Cookie: ilusia_session=<token>
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"users": [{"id": "...", "username": "admin", "name": "Administrador", "role": "admin", ...}, ...]}
+```
+
+**Add a user** (administrators). `permissions` is optional; the sections left out get their highest
+level:
+
+```http
+POST /api/users HTTP/1.1
+Host: 127.0.0.1:4330
+Content-Type: application/json
+Cookie: ilusia_session=<token>
+
+{
+  "username": "pedro",
+  "name": "Pedro Ruiz",
+  "role": "employee",
+  "password": "example-password",
+  "permissions": {"cash": "none", "backups": "none", "reports": "none"}
+}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "user": {
+    "id": "9a3e1f60-5b2d-4c87-8e19-7f4d2a6c0b35",
+    "username": "pedro",
+    "name": "Pedro Ruiz",
+    "role": "employee",
+    "active": true,
+    "permissions": {
+      "sales": "edit", "orders": "edit", "inventory": "edit", "customers": "edit",
+      "discounts": "edit", "cash": "none", "reports": "none", "history": "view", "backups": "none"
+    }
+  }
+}
+```
+
+A user name already in use is
+`400 {"error": "There is already a user with that name.", "code": "taken"}`.
+
+**Change a user** (administrators), with only what changes; here, turning them off:
+
+```http
+PATCH /api/users/9a3e1f60-5b2d-4c87-8e19-7f4d2a6c0b35 HTTP/1.1
+Host: 127.0.0.1:4330
+Content-Type: application/json
+Cookie: ilusia_session=<token>
+
+{"active": false}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"user": {"id": "9a3e1f60-5b2d-4c87-8e19-7f4d2a6c0b35", "username": "pedro", "active": false, ...}}
+```
+
+An employee calling a users route gets `403 {"error": "Only an administrator can do this."}`.
+
+**Health:**
+
+```http
+GET /health HTTP/1.1
+Host: 127.0.0.1:4330
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"status": "ok"}
+```
+
+In the examples, `...` marks fields left out to keep them short.
+
 ## Rules
 
 - **Passwords:** 8 to 200 characters, counted as JavaScript counts them. Stored only as
