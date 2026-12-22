@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-22
+
 ### Fixed
 
 - **Dependabot proposes updates again.** Its proposals went to `develop`, a branch this repository
@@ -73,7 +75,8 @@ follow [Semantic Versioning](https://semver.org/).
   start it in Kiri on the Mac and on the server, and a CI workflow with the checks, the tests and
   the image build.
 
-[Unreleased]: https://github.com/ilusCode/ilusia-auth-api/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/ilusCode/ilusia-auth-api/compare/v1.1.3...HEAD
+[1.1.3]: https://github.com/ilusCode/ilusia-auth-api/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/ilusCode/ilusia-auth-api/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/ilusCode/ilusia-auth-api/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/ilusCode/ilusia-auth-api/compare/v1.0.0...v1.1.0
