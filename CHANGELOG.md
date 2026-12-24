@@ -5,10 +5,13 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.4] - 2026-12-24
+
 ### Changed
 
 - **Dependencies:** FastAPI 0.168.4 and Uvicorn 0.58.0; for development, httpx2 2.18.2 and Ruff
   0.17.8. `requirements.lock` is written again with `scripts/lock.sh`.
+- **CI actions updated.** `actions/checkout` v5 → v7 and `actions/setup-python` v6 → v7.
 
 ## [1.1.3] - 2026-12-22
 
@@ -80,7 +83,8 @@ follow [Semantic Versioning](https://semver.org/).
   start it in Kiri on the Mac and on the server, and a CI workflow with the checks, the tests and
   the image build.
 
-[Unreleased]: https://github.com/ilusCode/ilusia-auth-api/compare/v1.1.3...HEAD
+[Unreleased]: https://github.com/ilusCode/ilusia-auth-api/compare/v1.1.4...HEAD
+[1.1.4]: https://github.com/ilusCode/ilusia-auth-api/compare/v1.1.3...v1.1.4
 [1.1.3]: https://github.com/ilusCode/ilusia-auth-api/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/ilusCode/ilusia-auth-api/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/ilusCode/ilusia-auth-api/compare/v1.1.0...v1.1.1
