@@ -309,6 +309,9 @@ http://127.0.0.1:4330` in Ilusia's `compose.yaml`.
 The first administrator is still created with Ilusia's command (`npm run users -- add`, or inside
 its container), which writes the same collections.
 
+The container carries the label `ilusia.group=apis`, shared by Ilusia's four APIs, so they can be
+listed together with `--filter label=ilusia.group=apis`.
+
 ## Development
 
 ```sh
