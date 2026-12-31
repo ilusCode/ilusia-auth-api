@@ -309,8 +309,9 @@ http://127.0.0.1:4330` in Ilusia's `compose.yaml`.
 The first administrator is still created with Ilusia's command (`npm run users -- add`, or inside
 its container), which writes the same collections.
 
-The container carries the label `ilusia.group=apis`, shared by Ilusia's four APIs, so they can be
-listed together with `--filter label=ilusia.group=apis`.
+The four APIs share the Compose project `apis`, so Kiri shows them as one group; this one is the
+`auth` service. The start scripts ignore the other three as orphans. Never run
+`compose up` or `compose down` with `--remove-orphans`: it would remove the other APIs.
 
 ## Development
 
