@@ -3,7 +3,7 @@
 # 127.0.0.1, so nothing outside the server reaches it. There, the Ilusia service reaches it from
 # 127.0.0.1, the only address whose forwarded headers are believed.
 services:
-  api:
+  auth:
     network_mode: host
     ports: !reset []
     environment:
